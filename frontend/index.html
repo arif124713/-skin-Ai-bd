@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkinAI · Bangladesh — AI-Powered Dermatology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="noise-overlay"></div>
+  <div class="ambient-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div id="app" class="app-shell">
+
+    <!-- ═══ HERO SCREEN ═══ -->
+    <div class="hero-screen" id="heroScreen">
+      <nav class="hero-nav glass">
+        <div class="nav-inner">
+          <div class="nav-brand">
+            <div class="brand-icon">
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="8" fill="url(#brandGrad2)"/>
+                <path d="M16 8L18 14H24L19.5 17.5L21 24L16 20L11 24L12.5 17.5L8 14H14L16 8Z" fill="white" opacity="0.9"/>
+                <defs><linearGradient id="brandGrad2" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#3B82F6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name-hero">SkinAI</span>
+              <span class="brand-sub-hero">Bangladesh</span>
+            </div>
+          </div>
+          <div class="nav-actions">
+            <button class="nav-link" onclick="switchTab('diagnosis')">Diagnosis</button>
+            <button class="nav-link" onclick="switchTab('chat')">AI Chat</button>
+            <button class="nav-link" onclick="switchTab('referral')">রেফারেল</button>
+            <button class="nav-link" onclick="switchTab('insights')">রোগ-পরিচিতি</button>
+            <button class="nav-link" onclick="switchTab('doctime')">ডকটাইম</button>
+            <button class="nav-link" onclick="switchTab('network')">নেটওয়ার্ক</button>
+            <button class="nav-link" onclick="switchTab('ethics')">নীতি</button>
+            <button class="btn-glass-primary" onclick="scrollToDiagnosis()">
+              <i class="fas fa-camera"></i> Start Diagnosis
+            </button>
+          </div>
+          <button class="hamburger" id="hamburger" aria-label="Menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="hero-content">
+        <div class="hero-badge glass">
+          <i class="fas fa-microchip"></i> Powered by Gemini 2.5 Flash
+        </div>
+        <h1 class="hero-title">
+          AI-Powered <span class="text-gradient">Dermatology</span><br>
+          for Bangladesh
+        </h1>
+        <p class="hero-subtitle">
+          Upload a skin photo, describe symptoms in Bengali or English, and get<br>
+          instant AI analysis with triage, treatment guidance, and hospital referral.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-glow" onclick="scrollToDiagnosis()">
+            <i class="fas fa-arrow-right"></i> Analyze Your Skin
+          </button>
+          <button class="btn-glass" onclick="switchTab('chat')">
+            <i class="fas fa-comment-dots"></i> Ask AI Assistant
+          </button>
+        </div>
+
+        <div class="stats-bar glass">
+          <div class="stat-item">
+            <span class="stat-num accent">CDC</span>
+            <span class="stat-label">Clinical Guidelines</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num accent2">WHO</span>
+            <span class="stat-label">Standards</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num">104</span>
+            <span class="stat-label">Knowledge Docs</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num accent3">DGHS</span>
+            <span class="stat-label">Bangladesh Health</span>
+          </div>
+        </div>
+
+        <!-- Feature Cards — updated with Bengali-named features -->
+        <div class="feature-grid">
+          <div class="feature-card glass" onclick="scrollToDiagnosis()">
+            <div class="feature-icon"><i class="fas fa-camera"></i></div>
+            <h3>Skin Image Analysis</h3>
+            <p>Upload a photo for AI-powered diagnosis with confidence scoring and differentials.</p>
+          </div>
+          <div class="feature-card glass" onclick="switchTab('chat')">
+            <div class="feature-icon"><i class="fas fa-robot"></i></div>
+            <h3>RAG Medical Chat</h3>
+            <p>Ask clinical questions backed by CDC, WHO, NIH, and DGHS knowledge base.</p>
+          </div>
+          <div class="feature-card glass" onclick="switchTab('referral')">
+            <div class="feature-icon"><i class="fas fa-file-prescription"></i></div>
+            <h3>Referral · রেফারেল পত্র</h3>
+            <p>Auto-generate bilingual (EN/BN) referral letters with nearest hospital info.</p>
+          </div>
+          <div class="feature-card glass" onclick="switchTab('insights')">
+            <div class="feature-icon"><i class="fas fa-notes-medical"></i></div>
+            <h3>Disease Insights · রোগ-পরিচিতি</h3>
+            <p>Detailed condition overview, symptom trends, body mapping, triage distribution.</p>
+          </div>
+          <div class="feature-card glass" onclick="switchTab('doctime')">
+            <div class="feature-icon"><i class="fas fa-clock"></i></div>
+            <h3>DocTime · ডকটাইম পরামর্শ</h3>
+            <p>AI-powered consultation timing, medication schedules, and specialist finder.</p>
+          </div>
+          <div class="feature-card glass" onclick="switchTab('network')">
+            <div class="feature-icon"><i class="fas fa-network-wired"></i></div>
+            <h3>Phase 2 Network · নিজস্ব নেটওয়ার্ক</h3>
+            <p>Connect with SkinAI's own dermatology network of verified specialists.</p>
+          </div>
+          <div class="feature-card glass" onclick="switchTab('ethics')">
+            <div class="feature-icon"><i class="fas fa-balance-scale"></i></div>
+            <h3>Impact &amp; Ethics · প্রভাব ও নীতি</h3>
+            <p>Transparency in AI — ethical guidelines, data privacy, and social impact report.</p>
+          </div>
+          <div class="feature-card glass" onclick="switchTab('diagnosis')">
+            <div class="feature-icon"><i class="fas fa-microphone"></i></div>
+            <h3>Voice in Bengali</h3>
+            <p>Record symptoms in Bengali. AI extracts structured history automatically.</p>
+          </div>
+          <div class="feature-card glass" onclick="scrollToDiagnosis()">
+            <div class="feature-icon"><i class="fas fa-tag"></i></div>
+            <h3>Smart Triage</h3>
+            <p>3-tier urgency system from routine monitoring to emergency referral.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-indicator" onclick="scrollToDiagnosis()">
+        <span>Get Started</span>
+        <i class="fas fa-chevron-down"></i>
+      </div>
+    </div>
+
+    <!-- ═══ MAIN APP ═══ -->
+    <div class="main-area" id="mainArea">
+
+      <header class="topbar glass" id="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button class="btn-icon glass" id="backToHome" aria-label="Back to home" title="Home">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="topbar-brand">
+              <div class="brand-icon-sm">
+                <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                  <rect width="32" height="32" rx="8" fill="url(#brandGrad3)"/>
+                  <path d="M16 8L18 14H24L19.5 17.5L21 24L16 20L11 24L12.5 17.5L8 14H14L16 8Z" fill="white" opacity="0.9"/>
+                  <defs><linearGradient id="brandGrad3" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#3B82F6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+                </svg>
+              </div>
+              <span class="topbar-brand-name">SkinAI</span>
+            </div>
+          </div>
+          <div class="topbar-tabs" id="topbarTabs">
+            <button class="tab-btn active" data-tab="diagnosis"><i class="fas fa-stethoscope"></i> Diagnosis</button>
+            <button class="tab-btn" data-tab="chat"><i class="fas fa-comment-dots"></i> Chat</button>
+            <button class="tab-btn" data-tab="referral"><i class="fas fa-file-prescription"></i> রেফারেল</button>
+            <button class="tab-btn" data-tab="insights"><i class="fas fa-notes-medical"></i> রোগ-পরিচিতি</button>
+            <button class="tab-btn" data-tab="doctime"><i class="fas fa-clock"></i> ডকটাইম</button>
+            <button class="tab-btn" data-tab="network"><i class="fas fa-network-wired"></i> নেটওয়ার্ক</button>
+            <button class="tab-btn" data-tab="ethics"><i class="fas fa-balance-scale"></i> নীতি</button>
+            <button class="tab-btn" data-tab="care"><i class="fas fa-heartbeat"></i> Care</button>
+          </div>
+          <div class="topbar-right">
+            <span class="status-pill glass" id="statusPill">
+              <span class="status-dot idle"></span>
+              <span id="statusText">Ready</span>
+            </span>
+            <button class="btn-icon glass" id="themeToggle" aria-label="Toggle theme">
+              <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="tab-content">
+
+        <!-- ═══ DIAGNOSIS ═══ -->
+        <section class="tab-panel active" id="tab-diagnosis">
+          <div class="demo-strip glass">
+            <span class="demo-label"><i class="fas fa-bolt"></i> Quick Demo</span>
+            <button class="demo-btn d-normal" data-case="normal"><i class="fas fa-check-circle"></i> Normal</button>
+            <button class="demo-btn d-tier1" data-case="tier1"><i class="fas fa-shield-alt"></i> Tier 1</button>
+            <button class="demo-btn d-tier2" data-case="tier2"><i class="fas fa-exclamation-triangle"></i> Tier 2</button>
+            <button class="demo-btn d-tier3" data-case="tier3"><i class="fas fa-bolt"></i> Tier 3</button>
+          </div>
+          <div class="diagnosis-grid">
+            <div class="dx-col">
+              <div class="card glass">
+                <div class="card-header">
+                  <div class="card-step gradient-blue">01</div>
+                  <div>
+                    <h3 class="card-title">Voice &amp; History</h3>
+                    <p class="card-desc">Record Bengali audio or type symptoms</p>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="input-group">
+                    <label class="input-label"><i class="fas fa-microphone"></i> Audio Recording</label>
+                    <div class="audio-controls">
+                      <button class="btn btn-secondary glass-btn" id="recordBtn">
+                        <i class="fas fa-microphone"></i>
+                        <span id="recordLabel">Record</span>
+                      </button>
+                      <label class="btn btn-secondary glass-btn file-label">
+                        <i class="fas fa-upload"></i> Upload
+                        <input type="file" accept="audio/*" id="audioInput" hidden>
+                      </label>
+                    </div>
+                    <div id="recordStatus" class="field-status"></div>
+                    <audio id="recordingPlayback" controls hidden style="width:100%;margin-top:8px;"></audio>
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label"><i class="fas fa-align-left"></i> Transcript</label>
+                    <textarea id="transcript" rows="3" placeholder="Paste or generate transcript here..." class="input-textarea"></textarea>
+                    <div class="btn-row" style="margin-top:8px;">
+                      <button class="btn btn-sm glass-btn" id="transcribeBtn"><i class="fas fa-language"></i> Transcribe</button>
+                      <button class="btn btn-sm glass-btn" id="extractHistoryBtn"><i class="fas fa-notes-medical"></i> Extract</button>
+                    </div>
+                  </div>
+                  <div id="historyGrid" class="history-grid"></div>
+                </div>
+              </div>
+              <div class="card glass">
+                <div class="card-header">
+                  <div class="card-step gradient-purple">02</div>
+                  <div>
+                    <h3 class="card-title">Patient Details</h3>
+                    <p class="card-desc">Fill or auto-extract from voice</p>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="form-grid">
+                    <input type="text" id="patient_name" placeholder="Name" class="glass-input">
+                    <input type="text" id="patient_age" placeholder="Age" class="glass-input">
+                    <input type="text" id="chief_complaint" placeholder="Chief complaint" class="glass-input full-w">
+                    <input type="text" id="affected_area" placeholder="Affected area" class="glass-input">
+                    <input type="text" id="duration" placeholder="Duration" class="glass-input">
+                    <input type="text" id="progression" placeholder="Progression" class="glass-input">
+                    <input type="text" id="previous_treatment" placeholder="Previous treatment" class="glass-input full-w">
+                    <input type="text" id="symptoms" placeholder="Symptoms (comma-separated)" class="glass-input full-w">
+                  </div>
+                  <div class="btn-row" style="margin-top:12px;">
+                    <button class="btn btn-primary glow-btn" id="savePatientBtn"><i class="fas fa-save"></i> Save Patient</button>
+                    <button class="btn glass-btn" id="viewPatientsBtn"><i class="fas fa-list"></i> Saved Patients</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="dx-col">
+              <div class="card glass">
+                <div class="card-header">
+                  <div class="card-step gradient-green">03</div>
+                  <div>
+                    <h3 class="card-title">Skin Image</h3>
+                    <p class="card-desc">Upload a clear photo of the affected area</p>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="input-group">
+                    <div class="upload-zone" id="imageDropZone">
+                      <div class="upload-icon"><i class="fas fa-image"></i></div>
+                      <span class="upload-text">Drop image here or <strong>browse</strong></span>
+                      <span class="upload-hint">JPG, PNG · Max 10MB</span>
+                      <input type="file" accept="image/*" id="imageInput" hidden>
+                    </div>
+                    <div id="imagePreview" class="image-preview" hidden>
+                      <img id="previewImg" alt="Preview">
+                      <button class="btn-remove" id="removeImage"><i class="fas fa-times"></i></button>
+                    </div>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-primary glow-btn" id="analyzeBtn">
+                      <i class="fas fa-microscope"></i> Analyze Case
+                    </button>
+                    <button class="btn glass-btn" id="demoBtn"><i class="fas fa-flask"></i> Load Demo</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card glass" id="resultsCard" hidden>
+                <div class="card-header">
+                  <div class="card-step gradient-amber">04</div>
+                  <div>
+                    <h3 class="card-title">Analysis Results</h3>
+                    <p class="card-desc">AI assessment &amp; triage</p>
+                  </div>
+                </div>
+                <div class="card-body" id="analysisResult">
+                  <div class="result-placeholder">
+                    <i class="fas fa-stethoscope"></i>
+                    <p>Run analysis to see results</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ AI CHAT ═══ -->
+        <section class="tab-panel" id="tab-chat">
+          <div class="chat-layout">
+            <div class="card glass chat-panel-main">
+              <div class="card-header">
+                <div class="card-step gradient-blue"><i class="fas fa-robot"></i></div>
+                <div>
+                  <h3 class="card-title">AI Assistant</h3>
+                  <p class="card-desc">Powered by Gemini + CDC · WHO · DGHS knowledge</p>
+                </div>
+                <button class="btn-icon glass ms-auto" id="clearChatBtn" title="Clear conversation">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+                            <div id="chatContextBanner" class="chat-context-banner" style="display:none;"></div>
+              <div class="card-body chat-log" id="chatLog">
+                <div class="chat-empty">
+                  <div class="chat-empty-icon"><i class="fas fa-comment-dots"></i></div>
+                  <p class="chat-empty-text">Ask a clinical question</p>
+                  <p class="chat-empty-hint">Powered by Gemini 2.5 Flash with CDC, WHO &amp; DGHS knowledge</p>
+                </div>
+                <div id="streamIndicator" class="stream-indicator" hidden>
+                  <div class="typing-dots"><span></span><span></span><span></span></div>
+                  <span>AI is thinking...</span>
+                </div>
+              </div>
+            </div>
+            <div class="card glass chat-composer">
+              <div class="card-header">
+                <div class="card-step gradient-purple"><i class="fas fa-pen"></i></div>
+                <div>
+                  <h3 class="card-title">Ask a Question</h3>
+                  <p class="card-desc">Type in English or Bengali</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="suggestion-row" id="suggestions"></div>
+                <div class="input-group">
+                  <div class="chat-input-wrap">
+                    <textarea id="questionInput" rows="2" placeholder="Ask about the condition, treatment, or next steps..." class="chat-textarea"></textarea>
+                    <button class="btn-send" id="askBtn"><i class="fas fa-paper-plane"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ REFERRAL · রেফারেল পত্র ═══ -->
+        <section class="tab-panel" id="tab-referral">
+          <div class="referral-grid">
+            <div class="card glass">
+              <div class="card-header">
+                <div class="card-step gradient-green"><i class="fas fa-file-pdf"></i></div>
+                <div>
+                  <h3 class="card-title">Referral Package · রেফারেল পত্র</h3>
+                  <p class="card-desc">Bilingual PDF with history, diagnosis, and hospital</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <p class="card-copy">Generates a complete referral letter addressed to a doctor — includes patient history, AI diagnosis, triage recommendation, nearest hospital, and follow-up instructions in both English and Bengali. <strong>একটি সম্পূর্ণ রেফারেল পত্র তৈরি করে</strong> যা রোগীর ইতিহাস, AI রোগ নির্ণয়, ট্রায়েজ সুপারিশ, নিকটস্থ হাসপাতাল এবং ইংরেজি ও বাংলায় ফলো-আপ নির্দেশনা অন্তর্ভুক্ত করে।</p>
+                <div class="btn-row">
+                  <button class="btn btn-primary glow-btn" id="downloadReferralBtn">
+                    <i class="fas fa-download"></i> Download Referral PDF
+                  </button>
+                  <button class="btn glass-btn" id="demoConsultationBtn">
+                    <i class="fas fa-vial"></i> Demo Consultation
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="card glass">
+              <div class="card-header">
+                <div class="card-step gradient-amber"><i class="fas fa-hospital"></i></div>
+                <div>
+                  <h3 class="card-title">Hospital Finder · হাসপাতাল খুঁজুন</h3>
+                  <p class="card-desc">Find dermatology hospitals by district</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="search-row">
+                  <input type="text" id="districtInput" placeholder="Enter district (e.g. Dhaka, Chittagong)" class="glass-input" style="flex:1;">
+                  <button class="btn btn-primary glow-btn" id="findHospitalsBtn"><i class="fas fa-search"></i> Search</button>
+                </div>
+                <div id="hospitalList" class="hospital-list">
+                  <div class="hospital-empty">No hospitals loaded yet.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ DISEASE INSIGHTS · রোগ-পরিচিতি ═══ -->
+        <section class="tab-panel" id="tab-insights">
+          <div class="card glass">
+            <div class="card-header">
+              <div class="card-step gradient-purple"><i class="fas fa-notes-medical"></i></div>
+              <div>
+                <h3 class="card-title">Disease Insights · রোগ-পরিচিতি</h3>
+                <p class="card-desc">Symptom trends, body mapping, triage distribution &amp; detailed condition overview</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="insights-tabs">
+                <button class="insight-tab active" data-insight="overview">Overview</button>
+                <button class="insight-tab" data-insight="map">🗺️ Prevalence Map</button>
+                <button class="insight-tab" data-insight="symptoms">Symptoms</button>
+                <button class="insight-tab" data-insight="triage">Triage</button>
+                <button class="insight-tab" data-insight="body">Body Map</button>
+              </div>
+              <div id="insightOverview" class="insight-content">
+                <div class="insight-placeholder">Analyze a case or load a demo to see trend data.</div>
+              </div>
+              <div id="insightMap" class="insight-content" style="display:none;">
+                <div class="map-controls">
+                  <select id="mapDiseaseSelect" class="glass-input" style="max-width:260px;">
+                    <option value="Tinea">Tinea (দাদ)</option>
+                    <option value="Scabies">Scabies (খোস-পাঁচড়া)</option>
+                    <option value="Eczema">Eczema (একজিমা)</option>
+                    <option value="Contact_Dermatitis">Contact Dermatitis</option>
+                    <option value="Atopic_Dermatitis">Atopic Dermatitis</option>
+                    <option value="Seborrheic_Dermatitis">Seborrheic Dermatitis</option>
+                    <option value="Vitiligo">Vitiligo (শ্বেতী)</option>
+                  </select>
+                  <span id="mapSourceBadge" class="map-source-badge"></span>
+                </div>
+                <div class="map-layout">
+                  <div id="bdMap" class="bd-map-container"></div>
+                  <div id="mapLegendPanel" class="map-legend-panel"></div>
+                </div>
+              </div>
+              <div id="insightSymptoms" class="insight-content" style="display:none;">
+                <div class="insight-placeholder">Symptom frequency data appears here.</div>
+              </div>
+              <div id="insightTriage" class="insight-content" style="display:none;">
+                <div class="insight-placeholder">Triage distribution chart appears here.</div>
+              </div>
+              <div id="insightBody" class="insight-content" style="display:none;">
+                <div class="insight-placeholder">Body map visualization appears here.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ DOCTIME · ডকটাইম পরামর্শ ═══ -->
+        <section class="tab-panel" id="tab-doctime">
+          <div class="diagnosis-grid">
+            <div class="dx-col">
+              <div class="card glass">
+                <div class="card-header">
+                  <div class="card-step gradient-blue"><i class="fas fa-clock"></i></div>
+                  <div>
+                    <h3 class="card-title">DocTime · ডকটাইম পরামর্শ</h3>
+                    <p class="card-desc">AI-powered consultation timing and medication schedules</p>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <p class="card-copy">Get personalized advice on when to consult a specialist, medication schedules, and follow-up timing based on your diagnosis and triage level.</p>
+                  <div class="input-group">
+                    <label class="input-label"><i class="fas fa-stethoscope"></i> Your Diagnosis</label>
+                    <input type="text" id="doctimeDiagnosis" placeholder="e.g. Atopic Dermatitis" class="glass-input">
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label"><i class="fas fa-level-up-alt"></i> Triage Level</label>
+                    <select id="doctimeTriage" class="glass-input">
+                      <option value="">Select triage level...</option>
+                      <option value="0">Tier 0 — Routine</option>
+                      <option value="1">Tier 1 — Monitor</option>
+                      <option value="2">Tier 2 — Consult Soon</option>
+                      <option value="3">Tier 3 — Emergency</option>
+                    </select>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-primary glow-btn" id="getDocTimeBtn"><i class="fas fa-calendar-check"></i> Get Consultation Plan</button>
+                  </div>
+                  <div id="doctimeResult" style="margin-top:12px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="dx-col">
+              <div class="card glass">
+                <div class="card-header">
+                  <div class="card-step gradient-amber"><i class="fas fa-pills"></i></div>
+                  <div>
+                    <h3 class="card-title">Medication Schedule</h3>
+                    <p class="card-desc">Personalized timing for your treatment plan</p>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <p class="card-copy">View suggested medication timings, application frequency, and important reminders for your specific skin condition.</p>
+                  <div class="input-group">
+                    <label class="input-label"><i class="fas fa-prescription"></i> Medication / Treatment</label>
+                    <input type="text" id="medicationInput" placeholder="e.g. Topical corticosteroid" class="glass-input">
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn glass-btn" id="getMedScheduleBtn"><i class="fas fa-clock"></i> Get Schedule</button>
+                  </div>
+                  <div id="medScheduleResult" style="margin-top:12px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ PHASE 2 NETWORK · নিজস্ব নেটওয়ার্ক ═══ -->
+        <section class="tab-panel" id="tab-network">
+
+          <!-- Phase 2 Banner -->
+          <div class="phase2-banner">
+            <div class="phase2-banner-inner">
+              <span class="phase2-pill">PHASE 2 · PREVIEW</span>
+              <span class="phase2-title">Our own dermatologist network · নিজস্ব নেটওয়ার্ক</span>
+            </div>
+            <p class="phase2-desc">Private beta with Faridpur Medical College Hospital &amp; Rangpur Medical College Hospital. For live consultations today, use <strong>DocTime tab</strong> (Phase 1 launch partner). আজকের জন্য DocTime ব্যবহার করুন।</p>
+          </div>
+
+          <!-- DocTime Phase 1 Card -->
+          <div class="card glass doctime-card">
+            <div class="card-body">
+              <div class="doctime-header">
+                <div class="doctime-logo">DocTime</div>
+                <div>
+                  <div class="doctime-title">DocTime · BMDC-verified dermatologists</div>
+                  <div class="doctime-bn">বাংলাদেশ মেডিকেল ও ডেন্টাল কাউন্সিল অনুমোদিত চর্মরোগ বিশেষজ্ঞ</div>
+                </div>
+                <span class="phase1-pill">PHASE 1 · LAUNCH PARTNER</span>
+              </div>
+              <div class="doctime-stats-row">
+                <div class="doctime-stat"><i class="fas fa-clock"></i><strong>24/7</strong><span>video consult</span></div>
+                <div class="doctime-stat"><i class="fas fa-hospital"></i><strong>BMDC</strong><span>licensed doctors</span></div>
+                <div class="doctime-stat"><i class="fas fa-taka-sign"></i><strong>৳400–800</strong><span>per consult</span></div>
+                <div class="doctime-stat"><i class="fas fa-file-prescription"></i><strong>e-Rx</strong><span>digital prescription</span></div>
+              </div>
+              <div class="doctime-handoff-grid">
+                <div class="handoff-card">
+                  <div class="handoff-icon">📱</div>
+                  <div class="handoff-title">Open DocTime</div>
+                  <div class="handoff-bn">DocTime অ্যাপে যান</div>
+                  <a href="https://doctime.com.bd" target="_blank" rel="noopener" class="btn btn-primary glow-btn" style="width:100%;text-decoration:none;text-align:center;margin-top:8px;">Continue on DocTime →</a>
+                  <p class="handoff-note">Opens app on Android · web on desktop</p>
+                </div>
+                <div class="handoff-card">
+                  <div class="handoff-icon">📷</div>
+                  <div class="handoff-title">Scan with phone</div>
+                  <div class="handoff-bn">ফোনে স্ক্যান করুন</div>
+                  <div class="qr-placeholder"><i class="fas fa-qrcode"></i><span>QR loads with diagnosis</span></div>
+                  <p class="handoff-note">Hand patient the screen — they scan, DocTime opens on their device.</p>
+                </div>
+                <div class="handoff-card">
+                  <div class="handoff-icon">💬</div>
+                  <div class="handoff-title">WhatsApp hotline</div>
+                  <div class="handoff-bn">হোয়াটসঅ্যাপে যোগাযোগ</div>
+                  <a href="https://wa.me/8801700000000" target="_blank" rel="noopener" class="btn btn-whatsapp" style="width:100%;text-decoration:none;text-align:center;margin-top:8px;"><i class="fab fa-whatsapp"></i> Open prefilled chat →</a>
+                  <p class="handoff-note">Bengali message ready · +880 1700-000000</p>
+                </div>
+              </div>
+              <div class="pdf-remind-box"><i class="fas fa-paperclip" style="font-size:1.2rem;"></i><div><strong>Show this PDF to your DocTime doctor</strong><br><span style="font-size:0.8rem;opacity:0.8;">এই PDF DocTime ডাক্তারকে দেখান — পুরো AI বিশ্লেষণ সংযুক্ত</span></div></div>
+            </div>
+          </div>
+
+          <!-- 6 Doctor Cards -->
+          <div style="font-size:0.78rem;font-weight:700;color:var(--c-text-3);text-transform:uppercase;letter-spacing:0.06em;margin:20px 0 12px;">Phase 2 Network Doctors · ৬ জন বিশেষজ্ঞ চিকিৎসক</div>
+          <div class="doctors-grid">
+
+            <div class="doctor-card glass">
+              <div class="doctor-header">
+                <div class="doctor-avatar">👩‍⚕️</div>
+                <div class="doctor-info">
+                  <div class="doctor-name">Dr. Nusrat Jahan <span class="verified-badge"><i class="fas fa-check-circle"></i> BMDC</span></div>
+                  <div class="doctor-cred">MBBS, DDV (Dermatology &amp; Venereology)</div>
+                  <div class="doctor-hospital"><i class="fas fa-hospital-alt"></i> Chittagong Medical College Hospital</div>
+                  <div class="doctor-rating"><i class="fas fa-star"></i> 4.8 &nbsp;·&nbsp; 1,240 consultations &nbsp;·&nbsp; 12 yrs exp &nbsp;·&nbsp; <strong>৳500</strong></div>
+                </div>
+              </div>
+              <div class="doctor-specs">Skin Infections · Eczema &amp; Psoriasis · Pigmentation Disorders · Tropical Dermatology</div>
+              <div class="doctor-avail"><i class="fas fa-calendar-alt"></i> Sun · Tue · Thu &nbsp;·&nbsp; <i class="fas fa-clock"></i> 10:00–11:30 AM &amp; 6:00–7:30 PM</div>
+              <button class="btn btn-primary glow-btn" style="width:100%;margin-top:10px;" onclick="showToast('Booking opens in Phase 2 launch','info')"><i class="fas fa-video"></i> Book Video Consult</button>
+            </div>
+
+            <div class="doctor-card glass">
+              <div class="doctor-header">
+                <div class="doctor-avatar">👨‍⚕️</div>
+                <div class="doctor-info">
+                  <div class="doctor-name">Dr. Farhan Ahmed <span class="verified-badge"><i class="fas fa-check-circle"></i> BMDC</span></div>
+                  <div class="doctor-cred">MBBS, MD (Dermatology), MCPS</div>
+                  <div class="doctor-hospital"><i class="fas fa-hospital-alt"></i> Dhaka Medical College Hospital</div>
+                  <div class="doctor-rating"><i class="fas fa-star"></i> 4.9 &nbsp;·&nbsp; 2,150 consultations &nbsp;·&nbsp; 15 yrs exp &nbsp;·&nbsp; <strong>৳800</strong></div>
+                </div>
+              </div>
+              <div class="doctor-specs">Psoriasis &amp; Immunobullous Disorders · Skin Cancer Screening · Cosmetic Dermatology · Autoimmune Skin</div>
+              <div class="doctor-avail"><i class="fas fa-calendar-alt"></i> Mon · Wed · Sat &nbsp;·&nbsp; <i class="fas fa-clock"></i> 9:00–10:30 AM &amp; 5:00–6:30 PM</div>
+              <button class="btn btn-primary glow-btn" style="width:100%;margin-top:10px;" onclick="showToast('Booking opens in Phase 2 launch','info')"><i class="fas fa-video"></i> Book Video Consult</button>
+            </div>
+
+            <div class="doctor-card glass">
+              <div class="doctor-header">
+                <div class="doctor-avatar">👩‍⚕️</div>
+                <div class="doctor-info">
+                  <div class="doctor-name">Dr. Sadia Islam <span class="verified-badge"><i class="fas fa-check-circle"></i> BMDC</span></div>
+                  <div class="doctor-cred">MBBS, FCPS (Dermatology &amp; Venereology)</div>
+                  <div class="doctor-hospital"><i class="fas fa-hospital-alt"></i> BSMMU · Dhaka</div>
+                  <div class="doctor-rating"><i class="fas fa-star"></i> 4.7 &nbsp;·&nbsp; 890 consultations &nbsp;·&nbsp; 9 yrs exp &nbsp;·&nbsp; <strong>৳700</strong></div>
+                </div>
+              </div>
+              <div class="doctor-specs">Paediatric Dermatology · Atopic Dermatitis · Allergic &amp; Contact Dermatitis · Hair &amp; Nail Disorders</div>
+              <div class="doctor-avail"><i class="fas fa-calendar-alt"></i> Sun · Wed · Fri &nbsp;·&nbsp; <i class="fas fa-clock"></i> 10:00–11:30 AM &amp; 5:00–6:30 PM</div>
+              <button class="btn btn-primary glow-btn" style="width:100%;margin-top:10px;" onclick="showToast('Booking opens in Phase 2 launch','info')"><i class="fas fa-video"></i> Book Video Consult</button>
+            </div>
+
+            <div class="doctor-card glass">
+              <div class="doctor-header">
+                <div class="doctor-avatar">👨‍⚕️</div>
+                <div class="doctor-info">
+                  <div class="doctor-name">Dr. Kamal Hossain <span class="verified-badge"><i class="fas fa-check-circle"></i> BMDC</span></div>
+                  <div class="doctor-cred">MBBS, MD (Skin &amp; VD) — DU Gold Medalist</div>
+                  <div class="doctor-hospital"><i class="fas fa-hospital-alt"></i> Rajshahi Medical College Hospital</div>
+                  <div class="doctor-rating"><i class="fas fa-star"></i> 4.9 &nbsp;·&nbsp; 3,280 consultations &nbsp;·&nbsp; 20 yrs exp &nbsp;·&nbsp; <strong>৳600</strong></div>
+                </div>
+              </div>
+              <div class="doctor-specs">Tropical &amp; Infectious Dermatology · Scabies &amp; Fungal Infections · Vitiligo Management · NTDs</div>
+              <div class="doctor-avail"><i class="fas fa-calendar-alt"></i> Tue · Thu · Sat &nbsp;·&nbsp; <i class="fas fa-clock"></i> 9:30–11:00 AM &amp; 5:30–7:00 PM</div>
+              <button class="btn btn-primary glow-btn" style="width:100%;margin-top:10px;" onclick="showToast('Booking opens in Phase 2 launch','info')"><i class="fas fa-video"></i> Book Video Consult</button>
+            </div>
+
+            <div class="doctor-card glass">
+              <div class="doctor-header">
+                <div class="doctor-avatar">👩‍⚕️</div>
+                <div class="doctor-info">
+                  <div class="doctor-name">Dr. Anika Rahman <span class="verified-badge"><i class="fas fa-check-circle"></i> BMDC</span></div>
+                  <div class="doctor-cred">MBBS, DDV, CCD (Cosmetic Dermatology)</div>
+                  <div class="doctor-hospital"><i class="fas fa-hospital-alt"></i> Sylhet MAG Osmani Medical College</div>
+                  <div class="doctor-rating"><i class="fas fa-star"></i> 4.6 &nbsp;·&nbsp; 540 consultations &nbsp;·&nbsp; 7 yrs exp &nbsp;·&nbsp; <strong>৳450</strong></div>
+                </div>
+              </div>
+              <div class="doctor-specs">Acne &amp; Rosacea · Hyperpigmentation &amp; Melasma · Eczema &amp; Seborrhoea · Dermoscopy</div>
+              <div class="doctor-avail"><i class="fas fa-calendar-alt"></i> Mon · Thu · Sun &nbsp;·&nbsp; <i class="fas fa-clock"></i> 10:00–11:30 AM &amp; 6:00–7:30 PM</div>
+              <button class="btn btn-primary glow-btn" style="width:100%;margin-top:10px;" onclick="showToast('Booking opens in Phase 2 launch','info')"><i class="fas fa-video"></i> Book Video Consult</button>
+            </div>
+
+            <div class="doctor-card glass">
+              <div class="doctor-header">
+                <div class="doctor-avatar">👨‍⚕️</div>
+                <div class="doctor-info">
+                  <div class="doctor-name">Dr. Tanvir Chowdhury <span class="verified-badge"><i class="fas fa-check-circle"></i> BMDC</span></div>
+                  <div class="doctor-cred">MBBS, MS (Dermatology), MRCP (UK)</div>
+                  <div class="doctor-hospital"><i class="fas fa-hospital-alt"></i> Mymensingh Medical College Hospital</div>
+                  <div class="doctor-rating"><i class="fas fa-star"></i> 4.7 &nbsp;·&nbsp; 1,560 consultations &nbsp;·&nbsp; 11 yrs exp &nbsp;·&nbsp; <strong>৳400</strong></div>
+                </div>
+              </div>
+              <div class="doctor-specs">Rural &amp; Community Dermatology · Skin Infections &amp; Parasitology · Teledermatology · Wound Care</div>
+              <div class="doctor-avail"><i class="fas fa-calendar-alt"></i> Wed · Fri · Sat &nbsp;·&nbsp; <i class="fas fa-clock"></i> 9:00–10:30 AM &amp; 5:00–6:30 PM</div>
+              <button class="btn btn-primary glow-btn" style="width:100%;margin-top:10px;" onclick="showToast('Booking opens in Phase 2 launch','info')"><i class="fas fa-video"></i> Book Video Consult</button>
+            </div>
+
+          </div><!-- /doctors-grid -->
+
+          <!-- Phase strip -->
+          <div class="phase-strip">
+            <strong>SkinAI Bangladesh × DocTime</strong> — telemedicine integration layer · MOU in discussion · Phase 1 of 3.
+            <div style="margin-top:6px;">Coming in Phase 3:
+              <span class="phase3-pill">Praava Health</span>
+              <span class="phase3-pill">MediCal</span>
+              <span class="phase3-pill">Maya</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ═══ IMPACT & ETHICS · প্রভাব ও নীতি ═══ -->
+        <section class="tab-panel" id="tab-ethics">
+          <div class="ethics-hero">
+            <div style="font-size:1.05rem;font-weight:800;">Impact, Ethics &amp; Roadmap · প্রভাব, নীতি ও রোডম্যাপ</div>
+            <div style="font-size:0.82rem;opacity:0.9;margin-top:4px;line-height:1.55;">How SkinAI sustains itself, the safeguards behind every prediction, the 12-month plan to reach eight districts, and how the diaspora can fund it.</div>
+          </div>
+
+          <!-- Sub-tabs -->
+          <div class="insights-tabs" style="margin-bottom:20px;">
+            <button class="insight-tab active" data-ethics="business">Business Model</button>
+            <button class="insight-tab" data-ethics="ethics">Ethics &amp; Model Card</button>
+            <button class="insight-tab" data-ethics="arch">How it works</button>
+            <button class="insight-tab" data-ethics="scale">Scalability</button>
+            <button class="insight-tab" data-ethics="nrb">NRB Collaboration</button>
+          </div>
+
+          <!-- Business Model -->
+          <div id="ethicsBusiness" class="ethics-panel">
+            <div class="ethics-section-title">Business Model &amp; Sustainability</div>
+            <div class="ethics-section-sub">Freemium for patients · 5 free screenings, then ৳150/month unlimited · three institutional streams keep the floor below the patient price</div>
+
+            <div class="biz-hero-card">
+              <div class="biz-hero-header"><span>Patient subscription · Freemium</span><span class="biz-pill">Primary stream</span></div>
+              <p style="font-size:0.82rem;opacity:0.94;margin-top:8px;line-height:1.55;">Every new user gets <strong>5 free AI screenings</strong> — enough to evaluate the system on real lesions and walk a family member through it. After the free quota, a single <strong>৳150 / month</strong> subscription unlocks <strong>unlimited screenings</strong>, severity triage, referral PDFs and the Bengali RAG chatbot. Cancel anytime; the free tier never expires for emergency (Tier 3) cases — those are always free.</p>
+              <div class="biz-stats-row">
+                <div class="biz-stat"><div class="biz-stat-label">Free tier</div><div class="biz-stat-val">৳0</div><div class="biz-stat-sub">5 screenings · lifetime</div></div>
+                <div class="biz-stat"><div class="biz-stat-label">Pro · Monthly</div><div class="biz-stat-val">৳150 / mo</div><div class="biz-stat-sub">≈ $1.25 · unlimited</div></div>
+                <div class="biz-stat"><div class="biz-stat-label">Effective unit</div><div class="biz-stat-val">≤ ৳5</div><div class="biz-stat-sub">per screening at 30+ uses/mo</div></div>
+                <div class="biz-stat"><div class="biz-stat-label">Emergency</div><div class="biz-stat-val">Always free</div><div class="biz-stat-sub">Tier 3 bypasses paywall</div></div>
+              </div>
+            </div>
+
+            <div class="ethics-card-row">
+              <div class="biz-stream-card" style="border-left-color:#1A6FA8;">
+                <div class="biz-stream-name">Teleconsult service fee</div>
+                <div class="biz-stream-body"><strong>What:</strong> A small platform service fee added on top of the doctor's fixed fee (e.g., doctor charges ৳600, patient pays ৳700). Doctor always receives 100% of their fixed fee.<br><strong>Who pays:</strong> Patient (only if they opt into teleconsult)<br><strong>Why it works:</strong> Doctors keep their full fee; patients get a pre-triaged consult with a structured referral PDF already in hand — shorter consults, fewer cancellations.</div>
+              </div>
+              <div class="biz-stream-card" style="border-left-color:#0D9E75;">
+                <div class="biz-stream-name">NRB Sponsor-a-District</div>
+                <div class="biz-stream-body"><strong>What:</strong> Diaspora pledges fund the free tier for a named district; transparent monthly report.<br><strong>Who pays:</strong> ~1.7M-strong Bangladeshi diaspora<br><strong>Why it works:</strong> Channels a small slice of the &gt;$20B annual remittance flow into measurable, geolocated health impact.</div>
+              </div>
+              <div class="biz-stream-card" style="border-left-color:#7C3AED;">
+                <div class="biz-stream-name">Public-health &amp; development grants</div>
+                <div class="biz-stream-body"><strong>What:</strong> Anonymised, aggregated skin-disease epidemiology shared under non-commercial license with MoHFW, DGHS Bangladesh and icddr,b.<br><strong>Who pays:</strong> Grant funders (Gates Foundation, USAID Bangladesh, WHO SEARO)<br><strong>Why it works:</strong> National surveillance benefits directly; mission alignment is real.</div>
+              </div>
+            </div>
+
+            <div class="ethics-section-title" style="margin-top:20px;font-size:0.8rem;">Unit economics</div>
+            <table class="econ-table">
+              <tr><td>Marginal inference cost</td><td>≈ $0.0003 per screening (INT8 CPU, HF Spaces tier)</td></tr>
+              <tr><td>Hosting at 10k MAU</td><td>≈ $40 / month on AWS ap-south-1 (Mumbai)</td></tr>
+              <tr><td>Subscription ARPU</td><td>৳150 / mo ≈ $1.25 — gross margin ≥ 92% at 30 screenings/sub</td></tr>
+              <tr><td>Break-even (subscription)</td><td>~32 paid subscribers / month covers hosting at 10k MAU</td></tr>
+              <tr><td>Break-even (blended)</td><td>Subscription + teleconsult share clears ops by Phase 2</td></tr>
+              <tr><td>Emergency &amp; free tier</td><td>Tier 3 + first 5 screenings — cross-subsidised</td></tr>
+            </table>
+          </div>
+
+          <!-- Ethics & Model Card -->
+          <div id="ethicsEthics" class="ethics-panel" style="display:none;">
+            <div class="ethics-section-title">Ethical AI &amp; Model Card</div>
+            <div class="ethics-section-sub">Full model card: docs/MODEL_CARD.md · Ethics statement: docs/ETHICS_STATEMENT.md</div>
+            <div class="ethics-cards-list">
+              <div class="ethics-item-card"><span class="ethics-icon">📂</span><div><div class="ethics-item-title">Training data provenance</div><div class="ethics-item-body">Bangladeshi clinical photographs from Faridpur Medical College Hospital and Rangpur Medical College Hospital. No DermNet, no scraped social-media images, no AI-generated synthetic data. Patient consent and institutional review documented.</div></div></div>
+              <div class="ethics-item-card"><span class="ethics-icon">👥</span><div><div class="ethics-item-title">Demographic coverage</div><div class="ethics-item-body">Predominantly Fitzpatrick IV–VI skin types (South Asian range). Adult cases (≥18). Seven trained classes: Atopic Dermatitis, Eczema, Scabies, Vitiligo, Contact Dermatitis, Seborrheic Dermatitis, Tinea.</div></div></div>
+              <div class="ethics-item-card"><span class="ethics-icon">⚠️</span><div><div class="ethics-item-title">Known limitations</div><div class="ethics-item-body">Lower expected performance on Fitzpatrick I–III, pediatric cases, hair-bearing scalp lesions, nail and mucosal involvement, pigmented or melanocytic lesions.</div></div></div>
+              <div class="ethics-item-card"><span class="ethics-icon">🚫</span><div><div class="ethics-item-title">When NOT to use</div><div class="ethics-item-body">Suspected melanoma, burns, open or bleeding wounds, post-surgical sites, mucous membranes, eye involvement. These cases auto-escalate to Tier 3 and the referral letter states the limitation explicitly.</div></div></div>
+              <div class="ethics-item-card"><span class="ethics-icon">🛡️</span><div><div class="ethics-item-title">Multi-signal safety design</div><div class="ethics-item-body">The 3-signal severity engine (disease class + confidence + Bengali symptom keywords) is itself a bias-mitigation measure: any single signal failing degrades gracefully because others vote. Low confidence escalates to Tier 3 by design, not by exception.</div></div></div>
+              <div class="ethics-item-card"><span class="ethics-icon">👨‍⚕️</span><div><div class="ethics-item-title">Human-in-the-loop, always</div><div class="ethics-item-body">The AI never prescribes medicine (hard constraint), never makes a final diagnosis, and every output is a referral to a licensed clinician — the PDF is addressed to a doctor, not the patient.</div></div></div>
+              <div class="ethics-item-card"><span class="ethics-icon">🔒</span><div><div class="ethics-item-title">Data minimisation</div><div class="ethics-item-body">Session-state only. No database, no PII persistence, no analytics tracking. The image leaves the user's session only if they choose to book a teleconsult.</div></div></div>
+              <div class="ethics-item-card"><span class="ethics-icon">📜</span><div><div class="ethics-item-title">International standards alignment</div><div class="ethics-item-body">Designed to be compliant with the Bangladesh Digital Security Act and the draft Data Protection Act 2023; principles consistent with the WHO Ethics &amp; Governance of AI for Health (2021), GDPR Article 22, and WHO South-East Asia digital-health guidelines.</div></div></div>
+            </div>
+            <div class="btn-row" style="margin-top:16px;">
+              <button class="btn btn-primary glow-btn" id="ethicsReportBtn"><i class="fas fa-file-alt"></i> View Full Ethics Report</button>
+              <button class="btn glass-btn" id="privacyPolicyBtn"><i class="fas fa-lock"></i> Privacy Policy</button>
+            </div>
+          </div>
+
+          <!-- Architecture -->
+          <div id="ethicsArch" class="ethics-panel" style="display:none;">
+            <div class="ethics-section-title">How it works — Pipeline Architecture</div>
+            <div class="arch-grid">
+              <div class="arch-col">
+                <div class="arch-col-title gradient-blue">Inputs</div>
+                <div class="arch-step"><i class="fas fa-microphone"></i><div><strong>Bengali Voice</strong><br><span>faster-whisper base model → transcript</span></div></div>
+                <div class="arch-step"><i class="fas fa-camera"></i><div><strong>Skin Photo</strong><br><span>JPG/PNG · up to 10MB · auto-enhanced</span></div></div>
+                <div class="arch-step"><i class="fas fa-keyboard"></i><div><strong>Manual History</strong><br><span>8-field patient form (auto-filled from voice)</span></div></div>
+              </div>
+              <div class="arch-col">
+                <div class="arch-col-title gradient-purple">Processing</div>
+                <div class="arch-step"><i class="fas fa-brain"></i><div><strong>BD-SkinNet INT8</strong><br><span>Swin Transformer + CBAM · 92.46% F1 · 7 classes</span></div></div>
+                <div class="arch-step"><i class="fas fa-sitemap"></i><div><strong>3-Signal Triage Engine</strong><br><span>Disease class + confidence + Bengali keywords → Tier 0–3</span></div></div>
+                <div class="arch-step"><i class="fas fa-robot"></i><div><strong>Gemini 2.5 Flash + RAG</strong><br><span>BM25 retrieval over 104 CDC/NIH/WHO/DGHS chunks</span></div></div>
+              </div>
+              <div class="arch-col">
+                <div class="arch-col-title gradient-green">Outputs</div>
+                <div class="arch-step"><i class="fas fa-file-medical-alt"></i><div><strong>Referral PDF</strong><br><span>4-section bilingual letter addressed to doctor</span></div></div>
+                <div class="arch-step"><i class="fas fa-map-marker-alt"></i><div><strong>Hospital Map</strong><br><span>Overpass API · 5 nearest facilities (Tier 3 only)</span></div></div>
+                <div class="arch-step"><i class="fas fa-comment-medical"></i><div><strong>RAG Chat Answer</strong><br><span>Gemini answer grounded in CDC · NIH · WHO · DGHS</span></div></div>
+              </div>
+            </div>
+            <div class="arch-tech-row">
+              <div class="arch-tech-item"><strong>Model</strong> BD-SkinNet · Swin-B + CBAM · INT8</div>
+              <div class="arch-tech-item"><strong>Voice</strong> faster-whisper base · bn/en</div>
+              <div class="arch-tech-item"><strong>LLM</strong> Gemini 2.5 Flash Lite</div>
+              <div class="arch-tech-item"><strong>RAG</strong> BM25 · 104 knowledge chunks</div>
+              <div class="arch-tech-item"><strong>PDF</strong> reportlab + Noto Sans Bengali</div>
+              <div class="arch-tech-item"><strong>Map</strong> Overpass API · Leaflet.js</div>
+              <div class="arch-tech-item"><strong>Hosting</strong> HF Spaces · Docker · Free CPU</div>
+              <div class="arch-tech-item"><strong>Frontend</strong> HTML + CSS + Vanilla JS</div>
+            </div>
+          </div>
+
+          <!-- Scalability -->
+          <div id="ethicsScale" class="ethics-panel" style="display:none;">
+            <div class="ethics-section-title">Scalability Roadmap · 12 months</div>
+            <div class="ethics-section-sub">Pilot → Divisional → National &amp; regional</div>
+            <div class="scale-phase-card" style="border-left-color:#0D9E75;">
+              <div class="scale-phase-header"><span class="scale-phase-name">Phase 1 — Pilot</span><span style="color:#0D9E75;font-size:0.78rem;font-weight:600;">Months 1–3 &nbsp;·&nbsp; &lt; $50 / month</span></div>
+              <div class="scale-phase-body"><strong>Reach:</strong> 2 Upazila Health Complexes in Rangpur Division<br><strong>Ships:</strong> Current web app + WhatsApp and Telegram bots (already built and tested)</div>
+            </div>
+            <div class="scale-phase-card" style="border-left-color:#1A6FA8;">
+              <div class="scale-phase-header"><span class="scale-phase-name">Phase 2 — Divisional</span><span style="color:#1A6FA8;font-size:0.78rem;font-weight:600;">Months 4–8 &nbsp;·&nbsp; ≈ $200 / month</span></div>
+              <div class="scale-phase-body"><strong>Reach:</strong> 8 districts across Rangpur and Rajshahi divisions<br><strong>Ships:</strong> Low-bandwidth WhatsApp-first flow promoted; partnership MoUs with district hospitals</div>
+            </div>
+            <div class="scale-phase-card" style="border-left-color:#7C3AED;">
+              <div class="scale-phase-header"><span class="scale-phase-name">Phase 3 — National &amp; Regional</span><span style="color:#7C3AED;font-size:0.78rem;font-weight:600;">Months 9–12 &nbsp;·&nbsp; ≈ $400 / month</span></div>
+              <div class="scale-phase-body"><strong>Reach:</strong> Bangladesh-wide; RAG corpus opened to South Asian adapters<br><strong>Ships:</strong> Offline-capable mobile APK (TFLite INT8); Hindi and Urdu RAG corpora; model card published for external adaptation</div>
+            </div>
+            <div class="scale-infra-box">
+              <strong>Infrastructure path.</strong> HF Spaces (today) → AWS ap-south-1 (Mumbai) with auto-scale on the same Docker image. The existing dual-service routing (nginx → Streamlit + FastAPI webhook) already supports this — no architectural rework required.
+            </div>
+          </div>
+
+          <!-- NRB Collaboration -->
+          <div id="ethicsNrb" class="ethics-panel" style="display:none;">
+            <div class="ethics-section-title">NRB Sponsor-a-District · প্রবাসী অবদান</div>
+            <div class="ethics-section-sub">Diaspora pledges fund free screenings for rural districts · Demo only — no payment processed</div>
+
+            <div class="nrb-stats-row">
+              <div class="nrb-stat"><div class="nrb-stat-val" id="nrbTotal">$675</div><div class="nrb-stat-label">Total pledged</div></div>
+              <div class="nrb-stat"><div class="nrb-stat-val" id="nrbScreenings">3,375</div><div class="nrb-stat-label">Free screenings funded</div></div>
+              <div class="nrb-stat"><div class="nrb-stat-val" id="nrbCountries">14</div><div class="nrb-stat-label">Countries represented</div></div>
+              <div class="nrb-stat"><div class="nrb-stat-val" id="nrbDistricts">10</div><div class="nrb-stat-label">Districts covered</div></div>
+            </div>
+
+            <div class="nrb-pledge-form card glass">
+              <div class="card-header"><div class="card-step gradient-green"><i class="fas fa-hand-holding-heart"></i></div><div><h3 class="card-title">Make a Pledge · অবদান রাখুন</h3><p class="card-desc">Demo only — no real payment</p></div></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <input type="text" id="nrbName" placeholder="Your name" class="glass-input">
+                  <select id="nrbCountry" class="glass-input">
+                    <option value="">Country...</option>
+                    <option>USA</option><option>UK</option><option>Saudi Arabia</option><option>UAE</option>
+                    <option>Malaysia</option><option>Canada</option><option>Australia</option><option>Japan</option>
+                    <option>Italy</option><option>Singapore</option><option>Germany</option><option>Qatar</option>
+                    <option>Kuwait</option><option>Other</option>
+                  </select>
+                  <select id="nrbDistrict" class="glass-input">
+                    <option value="">District...</option>
+                    <option>Rangpur</option><option>Rajshahi</option><option>Bogura</option><option>Dinajpur</option>
+                    <option>Pabna</option><option>Naogaon</option><option>Kurigram</option><option>Joypurhat</option>
+                    <option>Sirajganj</option><option>Lalmonirhat</option>
+                  </select>
+                  <select id="nrbAmount" class="glass-input">
+                    <option value="25">$25 — 125 free screenings</option>
+                    <option value="50">$50 — 250 free screenings</option>
+                    <option value="100" selected>$100 — 500 free screenings</option>
+                    <option value="200">$200 — 1,000 free screenings</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary glow-btn" style="margin-top:12px;width:100%;" onclick="nrbPledge()"><i class="fas fa-heart"></i> Pledge Now (Demo)</button>
+              </div>
+            </div>
+
+            <div style="font-size:0.78rem;font-weight:700;color:var(--c-text-3);text-transform:uppercase;letter-spacing:0.06em;margin:16px 0 8px;">Recent Pledges</div>
+            <div id="nrbPledgeList" class="nrb-pledge-list"></div>
+          </div>
+
+        </section>
+
+        <!-- ═══ CARE ═══ -->
+        <section class="tab-panel" id="tab-care">
+          <div class="card glass">
+            <div class="card-header">
+              <div class="card-step gradient-green"><i class="fas fa-heartbeat"></i></div>
+              <div>
+                <h3 class="card-title">Care Summary</h3>
+              <p class="card-desc">Complete patient journey from diagnosis to follow-up</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="insight-placeholder">Full care summary will display here after diagnosis.</div>
+          </div>
+          </div>
+        </section>
+
+      </div><!-- /tab-content -->
+    </div><!-- /main-area -->
+  </div><!-- /app-shell -->
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

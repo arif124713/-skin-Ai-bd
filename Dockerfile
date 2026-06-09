@@ -2,10 +2,10 @@ FROM python:3.10-slim
 
 WORKDIR /app
 
-# System dependencies — packages.txt + nginx + supervisor for dual-service routing
+# System dependencies
 COPY packages.txt .
 RUN apt-get update && \
-    apt-get install -y $(cat packages.txt) wget nginx supervisor && \
+    apt-get install -y $(cat packages.txt) wget && \
     rm -rf /var/lib/apt/lists/*
 
 # Download Noto Sans Bengali font for PDF generation
@@ -20,21 +20,18 @@ RUN pip install --no-cache-dir \
     --extra-index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt
 
-# App code — cache-bust: 2026-05-23
+# App code
 COPY . .
 
-# Pre-cache the sentence-transformers embedding model so first-run load is instant
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L6-v2')" || true
+# Pre-cache the sentence-transformers embedding model
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('intfloat/multilingual-e5-small')" || true
 
-# Build FAISS index from knowledge base (index files are gitignored; must be built at deploy time)
+# Build FAISS index from knowledge base
 RUN python rag/build_index.py || true
 
-# nginx needs to write to these dirs as non-root if HF runs us as non-root
-RUN mkdir -p /tmp/nginx_client_body /var/lib/nginx /var/log/nginx && \
-    chmod -R 777 /tmp /var/lib/nginx /var/log/nginx
-
-# HF Spaces requires port 7860 — nginx terminates here, routes to
-# uvicorn (webhook) on :8000 and streamlit (UI) on :8501 internally.
+# HF Spaces requires port 7860
 EXPOSE 7860
 
-CMD ["supervisord", "-c", "/app/deploy/supervisord.conf"]
+ENV PORT=7860
+
+CMD ["python", "run_frontend.py"]

@@ -18,7 +18,6 @@ import re
 from collections import Counter
 
 from dotenv import load_dotenv
-from google import genai
 
 from rag.cache import get as _cache_get, put as _cache_put, make_key as _cache_key
 from rag.chroma_store import build_from_chunks as _chroma_build, query as _chroma_query, is_available as _chroma_available
@@ -93,10 +92,17 @@ def _extract_disease_class(disease_context: str) -> str | None:
     normalized = disease_context.strip().lower().replace(" ", "_").replace("-", "_")
     if normalized in _DISEASE_CLASSES:
         return _DISEASE_CLASSES[normalized]
+    # The context may contain both the primary diagnosis and a differential, e.g.
+    # "scabies_(82%_confidence);_differential:_eczema_(11%)". Pick the disease key
+    # that appears earliest in the string so the primary diagnosis wins.
+    best_name: str | None = None
+    best_pos = len(normalized) + 1
     for key, graph_name in _DISEASE_CLASSES.items():
-        if key in normalized:
-            return graph_name
-    return None
+        pos = normalized.find(key)
+        if pos != -1 and pos < best_pos:
+            best_pos = pos
+            best_name = graph_name
+    return best_name
 
 
 _PROMPT_TEMPLATE = """\
@@ -129,7 +135,7 @@ _chunks: list[dict] = []          # raw chunks from .txt files — always popula
 _index = None                     # faiss.Index — optional
 _metadata: list[dict] | None = None
 _embed_model = None
-_gemini_client: genai.Client | None = None
+_gemini_client = None  # genai.Client — imported lazily on first use
 _idf: dict[str, float] = {}       # precomputed IDF for BM25
 
 
@@ -238,10 +244,11 @@ def _try_load_faiss() -> bool:
 
 # ── Gemini ────────────────────────────────────────────────────────────────────
 
-def _get_gemini_client() -> genai.Client:
+def _get_gemini_client():
     global _gemini_client
     if _gemini_client is None:
-        _gemini_client = genai.Client(api_key=os.getenv("GEMINI_API_KEY", ""))
+        from google import genai as _genai
+        _gemini_client = _genai.Client(api_key=os.getenv("GEMINI_API_KEY", ""))
     return _gemini_client
 
 
@@ -320,7 +327,7 @@ def retrieve(question: str, top_k: int = TOP_K) -> list[dict]:
         c,
     ) for i, c in enumerate(_chunks)]
     scored.sort(key=lambda x: -x[0])
-    return [c for _, _, c in scored[:top_k] if _ > 0] or [c for _, _, c in scored[:top_k]]
+    return [c for s, _, c in scored[:top_k] if s > 0] or [c for _, _, c in scored[:top_k]]
 
 
 def answer_question(
@@ -352,7 +359,14 @@ def answer_question(
         logger.warning("answer_question called before load_index().")
         return fallback
 
-    chunks = retrieve(question)
+    # Fold the diagnosed disease into the retrieval query so treatment/follow-up
+    # questions (which carry no disease word) still pull disease-relevant chunks.
+    retrieval_query = question
+    if disease_context:
+        _dk = _extract_disease_class(disease_context)
+        if _dk:
+            retrieval_query = f"{_dk.replace('_', ' ')} {question}"
+    chunks = retrieve(retrieval_query)
     if not chunks:
         return fallback
 
@@ -361,7 +375,9 @@ def answer_question(
         for c in chunks
     )
     disease_note = (
-        f"The patient has been diagnosed with: {disease_context}\n"
+        f"IMPORTANT — The patient's skin image was diagnosed by BD-SkinNet as: "
+        f"{disease_context}. Tailor your answer specifically to THIS condition; "
+        f"do not give a generic answer.\n"
         if disease_context
         else ""
     )
