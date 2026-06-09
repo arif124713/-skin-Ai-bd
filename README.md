@@ -1,3 +1,13 @@
+---
+title: SkinAI Bangladesh
+emoji: 🩺
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # SkinAI Bangladesh 🩺
 
 **AI-assisted skin-disease triage and referral for rural Bangladesh — bilingual (বাংলা / English).**

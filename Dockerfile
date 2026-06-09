@@ -5,7 +5,7 @@ WORKDIR /app
 # System dependencies
 COPY packages.txt .
 RUN apt-get update && \
-    apt-get install -y $(cat packages.txt) wget && \
+    apt-get install -y $(tr -d '\r' < packages.txt) wget && \
     rm -rf /var/lib/apt/lists/*
 
 # Download Noto Sans Bengali font for PDF generation

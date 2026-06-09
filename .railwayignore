@@ -1,0 +1,11 @@
+# Never upload secrets or local bulk to the Railway build context.
+.env
+*.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.db
+rag/chroma_db/
+.graph_seeded
+*.kuzu
