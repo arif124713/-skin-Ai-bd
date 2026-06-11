@@ -135,8 +135,36 @@ The FastAPI server (`run_frontend.py`) exposes:
 | `POST` | `/api/referral/pdf` | Session data → referral PDF |
 | `POST` | `/api/hospitals` | District → nearby facilities |
 | `GET`  | `/api/map/disease-burden` | Division-level burden data |
+| `POST` | `/webhook/telegram` | Telegram Bot API webhook (see below) |
 
 Uploads are capped (15 MB) and error responses are sanitized.
+
+---
+
+## Telegram bot
+
+SkinAI ships an optional **Telegram bot** that reuses the same triage backend — no
+extra service to run. It works over Telegram's webhook, so any public deployment
+(e.g. the Hugging Face Space) doubles as the bot host.
+
+| You send | Bot replies |
+|---|---|
+| 📷 Photo of skin | Condition + confidence + urgency tier + action + cost (bilingual) |
+| 🎙️ Voice note | Transcribes, then answers as a knowledge-base question |
+| 💬 Text question | Grounded RAG answer |
+| `/start` | Bilingual welcome + usage |
+
+### Setup
+1. Create a bot with [@BotFather](https://t.me/BotFather) and copy the token.
+2. Put it in `.env`: `TELEGRAM_BOT_TOKEN=123456:ABC...` (git-ignored — never commit it).
+3. The server auto-registers the webhook on startup using `PUBLIC_URL`, or Hugging
+   Face Spaces' `SPACE_HOST`. To register manually:
+   ```bash
+   curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-host>/webhook/telegram"
+   ```
+
+> The bot enforces the same guardrails as the web app: triage guidance only, never
+> prescribes medication, always refers to a licensed clinician.
 
 ---
 

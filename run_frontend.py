@@ -20,7 +20,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -70,6 +70,21 @@ async def lifespan(app: FastAPI):
         logger.info("Backend warmed successfully")
     except Exception as e:
         logger.warning("Backend warmup incomplete: %s", e)
+
+    # Register the Telegram webhook if a bot token + public URL are available.
+    try:
+        from integrations import telegram_bot
+
+        if telegram_bot.is_enabled():
+            base = telegram_bot.public_base_url()
+            if base:
+                await telegram_bot.set_webhook(base)
+                logger.info("Telegram webhook registered at %s/webhook/telegram", base)
+            else:
+                logger.info("Telegram token set but no PUBLIC_URL/SPACE_HOST — skipping webhook registration")
+    except Exception as e:
+        logger.warning("Telegram webhook setup skipped: %s", e)
+
     yield
 
 
@@ -200,6 +215,20 @@ async def api_hospitals(data: dict):
     except Exception as e:
         logger.error("Hospital finder failed: %s", e)
         return {"hospitals": [], "error": "Hospital lookup failed"}
+
+@app.post("/webhook/telegram")
+async def telegram_webhook(request: Request):
+    """Receive Telegram updates and dispatch to the bot handler."""
+    from integrations import telegram_bot
+
+    if not telegram_bot.is_enabled():
+        return {"ok": False, "error": "telegram bot not configured"}
+    try:
+        update = await request.json()
+    except Exception:
+        return {"ok": False}
+    await telegram_bot.handle_update(update)
+    return {"ok": True}
 
 @app.get("/api/map/disease-burden")
 def api_disease_burden(disease: str = "Tinea"):
