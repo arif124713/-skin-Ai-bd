@@ -216,6 +216,39 @@ async def api_hospitals(data: dict):
         logger.error("Hospital finder failed: %s", e)
         return {"hospitals": [], "error": "Hospital lookup failed"}
 
+@app.get("/webhook/telegram/health")
+async def telegram_health():
+    """Diagnostic: is the bot configured and can this process reach Telegram?"""
+    from integrations import telegram_bot
+
+    out = {
+        "enabled": telegram_bot.is_enabled(),
+        "token_present": bool(os.getenv("TELEGRAM_BOT_TOKEN")),
+        "public_base": telegram_bot.public_base_url(),
+    }
+    if telegram_bot.is_enabled():
+        import httpx as _httpx
+
+        tok = os.getenv("TELEGRAM_BOT_TOKEN")
+        # 1) Telegram reachability
+        try:
+            async with _httpx.AsyncClient(timeout=15) as c:
+                r = await c.get(f"https://api.telegram.org/bot{tok}/getMe")
+            j = r.json()
+            out["getme_ok"] = j.get("ok")
+            out["bot_username"] = j.get("result", {}).get("username")
+        except Exception as e:
+            out["getme_ok"] = False
+            out["getme_error"] = f"{type(e).__name__}: {e!r}"
+        # 2) Control: can we reach a non-Telegram host at all?
+        try:
+            async with _httpx.AsyncClient(timeout=15) as c:
+                cr = await c.get("https://huggingface.co/api/whoami-v2")
+            out["control_huggingface_status"] = cr.status_code
+        except Exception as e:
+            out["control_huggingface_error"] = f"{type(e).__name__}: {e!r}"
+    return out
+
 @app.post("/webhook/telegram")
 async def telegram_webhook(request: Request):
     """Receive Telegram updates and dispatch to the bot handler."""

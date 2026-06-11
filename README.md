@@ -154,14 +154,36 @@ extra service to run. It works over Telegram's webhook, so any public deployment
 | 💬 Text question | Grounded RAG answer |
 | `/start` | Bilingual welcome + usage |
 
+### Two ways to run it
+
+**A) Polling runner (recommended) — `integrations/telegram_poller.py`**
+
+A tiny process (only `httpx`, no model code) that long-polls Telegram and forwards
+the heavy work to the backend's public HTTP API. Run it on any host that can reach
+Telegram (your PC, a VPS, etc.); the AI model can stay on the deployed Space.
+
+```bash
+# TELEGRAM_BOT_TOKEN comes from .env; backend defaults to the public Space URL
+python integrations/telegram_poller.py
+# or point at a different backend:
+SKINAI_BACKEND_URL=http://localhost:8000 python integrations/telegram_poller.py
+```
+
+> ⚠️ **Hugging Face Spaces block outbound connections to `api.telegram.org`**, so a
+> Space can *receive* webhooks but never reply. Run the polling runner off-Space (it
+> still calls the Space's `/api/diagnose` for inference).
+
+**B) Webhook (for hosts that allow outbound to Telegram)** — `run_frontend.py` also
+exposes `POST /webhook/telegram` and auto-registers the webhook on startup using
+`PUBLIC_URL` or `SPACE_HOST`. Register manually with:
+
+```bash
+curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-host>/webhook/telegram"
+```
+
 ### Setup
 1. Create a bot with [@BotFather](https://t.me/BotFather) and copy the token.
 2. Put it in `.env`: `TELEGRAM_BOT_TOKEN=123456:ABC...` (git-ignored — never commit it).
-3. The server auto-registers the webhook on startup using `PUBLIC_URL`, or Hugging
-   Face Spaces' `SPACE_HOST`. To register manually:
-   ```bash
-   curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-host>/webhook/telegram"
-   ```
 
 > The bot enforces the same guardrails as the web app: triage guidance only, never
 > prescribes medication, always refers to a licensed clinician.
