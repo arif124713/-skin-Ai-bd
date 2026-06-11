@@ -35,6 +35,18 @@ API_BASE = "https://api.telegram.org"
 # Telegram hard-caps a single message at 4096 characters.
 _MAX_MSG = 4000
 
+# Strong references to in-flight background tasks. asyncio.create_task only keeps
+# a *weak* reference, so without this the task can be garbage-collected before it
+# runs — which silently dropped every update (the bot appeared dead).
+_background_tasks: set = set()
+
+
+def dispatch(update: dict) -> None:
+    """Schedule an update for background processing, keeping a strong ref."""
+    task = asyncio.create_task(handle_update(update))
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+
 
 def bot_token() -> str | None:
     """Return the configured bot token, or None if the bot is disabled."""
