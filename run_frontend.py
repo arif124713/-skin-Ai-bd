@@ -227,7 +227,10 @@ async def telegram_webhook(request: Request):
         update = await request.json()
     except Exception:
         return {"ok": False}
-    await telegram_bot.handle_update(update)
+    # Acknowledge immediately so Telegram doesn't time out and retry; do the
+    # heavy model/RAG work in the background.
+    import asyncio
+    asyncio.create_task(telegram_bot.handle_update(update))
     return {"ok": True}
 
 @app.get("/api/map/disease-burden")

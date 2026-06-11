@@ -16,6 +16,7 @@ is a no-op so the rest of the app runs unaffected.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 
@@ -166,13 +167,18 @@ async def handle_update(update: dict) -> None:
         return
 
     try:
-        # 1) Photo → full diagnosis
+        # 1) Photo → full diagnosis. The model/RAG calls are blocking and can
+        #    take many seconds (first call also downloads the checkpoint), so
+        #    run them in a worker thread to keep the event loop responsive.
         if message.get("photo"):
             await _send_chat_action(chat_id, "typing", token=token)
             file_id = message["photo"][-1]["file_id"]  # largest size
             img_bytes = await _download_file(file_id, token=token)
+            await send_message(chat_id, "🔬 Analyzing your photo… / ছবি বিশ্লেষণ করছি…", token=token)
             caption = message.get("caption", "") or ""
-            result = diagnose_case(image_bytes=img_bytes, transcript=caption, history={})
+            result = await asyncio.to_thread(
+                diagnose_case, image_bytes=img_bytes, transcript=caption, history={}
+            )
             await send_message(chat_id, _format_diagnosis(result), token=token)
             return
 
@@ -181,12 +187,12 @@ async def handle_update(update: dict) -> None:
         if voice:
             await _send_chat_action(chat_id, "typing", token=token)
             audio_bytes = await _download_file(voice["file_id"], token=token)
-            tr = transcribe_audio(audio_bytes, language="bn")
+            tr = await asyncio.to_thread(transcribe_audio, audio_bytes, language="bn")
             transcript = tr.get("transcript", "").strip()
             if not transcript:
                 await send_message(chat_id, "Sorry, I couldn't understand that audio. Please try again.", token=token)
                 return
-            ans = ask_question(transcript)
+            ans = await asyncio.to_thread(ask_question, transcript)
             await send_message(
                 chat_id,
                 f"🎙️ _{transcript}_\n\n{ans.get('answer', '')}",
@@ -203,7 +209,7 @@ async def handle_update(update: dict) -> None:
             return
 
         await _send_chat_action(chat_id, "typing", token=token)
-        ans = ask_question(text)
+        ans = await asyncio.to_thread(ask_question, text)
         await send_message(chat_id, ans.get("answer", "Sorry, I could not answer that."), token=token)
 
     except Exception as exc:  # noqa: BLE001 - bot must never crash on one update
